@@ -12,4 +12,11 @@ test_that("check_tbl_rows_unique works", {
   expect_snapshot(
     check_tbl_rows_unique(rbind(tbl, tbl[c(5, 9), ]), file_path, hub_path)
   )
+
+  # Rows that differ only in `value` are duplicates too (#431)
+  dup <- tbl[c(5, 9), ]
+  dup$value <- "999"
+  expect_snapshot(
+    check_tbl_rows_unique(rbind(tbl, dup), file_path, hub_path)
+  )
 })
