@@ -10,6 +10,7 @@
 
 ## Bug fixes
 
+* `check_tbl_rows_unique()`, and so `validate_model_data()`, `validate_submission()` and `validate_pr()`, now fails rows that share task ID, `output_type` and `output_type_id` values but differ in `value`. It previously ignored the wrong column, so it only caught rows that were identical including `value` (#431).
 * `check_tbl_spl_n()` and `check_tbl_spl_non_compound_tid()` now check a coarser sample in every combination of compound task ID values it covers. `check_tbl_spl_n()` previously counted it towards one combination, so it could report the wrong combinations as short of samples. In the `errors` attributes, `compound_idx` values are now always numbered from the configured `compound_taskid_set`, `check_tbl_spl_non_compound_tid()` gains a `slices` element giving the compound task ID values of each mismatch, and each `compound_idx_tbl` of `check_tbl_spl_n()` holds only one sample's rows within that combination (#377).
 * The `errors` attribute of `check_tbl_spl_compound_taskid_set()` and `get_tbl_compound_taskid_set()` now lists the correct `output_type_ids` for each detected compound task ID set (#400).
 * Sample checks called on their own now show sample `output_type_id`s containing `{` or `}` as submitted. Previously such a check failed with an execution error or showed the ID without its braces. Printing validation results that contain such an ID could also error (#406).
