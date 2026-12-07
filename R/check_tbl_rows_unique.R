@@ -9,7 +9,7 @@
 #' @export
 check_tbl_rows_unique <- function(tbl_chr, file_path, hub_path) {
   assert_tbl_chr(tbl_chr)
-  tbl_chr[["values"]] <- NULL
+  tbl_chr[["value"]] <- NULL
   check <- !any(duplicated(tbl_chr))
 
   if (check) {

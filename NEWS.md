@@ -17,6 +17,10 @@ This release reworks sample validation. Sample IDs are now checked against the h
 
 ## Bug fixes
 
+### Duplicate rows
+
+* `check_tbl_rows_unique()`, and so `validate_model_data()`, `validate_submission()` and `validate_pr()`, now fails rows that share task ID, `output_type` and `output_type_id` values but differ in `value`. It previously ignored the wrong column, so it only caught rows that were identical including `value` (#431).
+
 ### Sample checks
 
 * `check_tbl_spl_n()` and `check_tbl_spl_non_compound_tid()` now check a coarser sample in every combination of compound task ID values it covers. `check_tbl_spl_n()` previously counted it towards one combination, so it could report the wrong combinations as short of samples. In the `errors` attributes, `compound_idx` values are now always numbered from the configured `compound_taskid_set`, `check_tbl_spl_non_compound_tid()` gains a `slices` element giving the compound task ID values of each mismatch, and each `compound_idx_tbl` of `check_tbl_spl_n()` holds only one sample's rows within that combination (#377).
