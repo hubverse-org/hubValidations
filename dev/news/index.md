@@ -65,6 +65,16 @@
 
 ### Bug fixes
 
+- [`check_tbl_rows_unique()`](https://hubverse-org.github.io/hubValidations/dev/reference/check_tbl_rows_unique.md),
+  and so
+  [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/dev/reference/validate_model_data.md),
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/dev/reference/validate_submission.md)
+  and
+  [`validate_pr()`](https://hubverse-org.github.io/hubValidations/dev/reference/validate_pr.md),
+  now fails rows that share task ID, `output_type` and `output_type_id`
+  values but differ in `value`. It previously ignored the wrong column,
+  so it only caught rows that were identical including `value`
+  ([\#431](https://github.com/hubverse-org/hubValidations/issues/431)).
 - [`check_tbl_spl_n()`](https://hubverse-org.github.io/hubValidations/dev/reference/check_tbl_spl_n.md)
   and
   [`check_tbl_spl_non_compound_tid()`](https://hubverse-org.github.io/hubValidations/dev/reference/check_tbl_spl_non_compound_tid.md)
