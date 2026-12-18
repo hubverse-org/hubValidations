@@ -1,3 +1,5 @@
+# hubValidations (development version)
+
 # hubValidations 4.0.0
 
 This release reworks sample validation. Sample IDs are now checked against the hub's config, a modeling task can mix samples with different compound task ID sets, and samples that partly overlap fail. Sample validation is also faster.

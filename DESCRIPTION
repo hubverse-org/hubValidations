@@ -1,6 +1,6 @@
 Package: hubValidations
 Title: Testing framework for hubverse hub validations
-Version: 4.0.0
+Version: 4.0.0.9000
 Authors@R: c(
     person(
         given = "Anna", 
