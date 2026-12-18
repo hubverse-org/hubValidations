@@ -1,5 +1,181 @@
 # Changelog
 
+## hubValidations 4.0.0
+
+This release reworks sample validation. Sample IDs are now checked
+against the hub’s config, a modeling task can mix samples with different
+compound task ID sets, and samples that partly overlap fail. Sample
+validation is also faster.
+
+### Breaking Changes
+
+#### Sample IDs
+
+- New check
+  [`check_tbl_spl_ids()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_ids.md)
+  fails sample `output_type_id`s that do not match the `type` and
+  `max_length` configured in `output_type_id_params`. When `type` is
+  `"integer"`, each sample ID must be a non-negative integer written
+  with digits only and without leading zeros, so `"s1"`, `"1.5"` and
+  `"01"` fail. When `type` is `"character"`, each sample ID must have at
+  most `max_length` characters and contain only ASCII letters, digits,
+  `_`, `-` and `.`, so a file that passed before can now fail if its
+  sample IDs contain other characters. It also fails sample rows with a
+  missing or empty `output_type_id`.
+  [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/reference/validate_model_data.md),
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/reference/validate_submission.md)
+  and
+  [`validate_pr()`](https://hubverse-org.github.io/hubValidations/reference/validate_pr.md)
+  run it before the other sample checks, and their output contains a new
+  `spl_ids` element. When it fails, the other sample checks do not run.
+  Sample IDs longer than the `max_length` set in the hub’s config were
+  previously accepted by mistake, and now fail
+  [`check_tbl_spl_ids()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_ids.md)
+  ([\#406](https://github.com/hubverse-org/hubValidations/issues/406)).
+
+#### Compound task ID sets
+
+- Samples in one modeling task may now have different compound task ID
+  sets, as long as each matches or is coarser than the configured
+  `compound_taskid_set`. For example, with a `compound_taskid_set` of
+  `reference_date` and `location`, each sample is a trajectory across
+  horizons for a single location. A file can now also contain samples
+  with a compound task ID set of `reference_date` only, which are joint
+  across locations as well as horizons. Samples joint across locations
+  `A1` and `A2` can sit beside samples for location `B` alone
+  ([\#400](https://github.com/hubverse-org/hubValidations/issues/400)).
+- New check
+  [`check_tbl_spl_overlap()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_overlap.md)
+  fails samples that partly overlap. For example, with a
+  `compound_taskid_set` of `reference_date` and `location`, samples with
+  a compound task ID set of `reference_date` only are joint across
+  locations, and a sample joint across locations `A1` and `A2` beside a
+  sample joint across `A2` and `B` fails.
+  [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/reference/validate_model_data.md),
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/reference/validate_submission.md)
+  and
+  [`validate_pr()`](https://hubverse-org.github.io/hubValidations/reference/validate_pr.md)
+  run it, and their output contains a new `spl_overlap` element. Their
+  new `allow_overlapping_samples` argument skips it
+  ([\#402](https://github.com/hubverse-org/hubValidations/issues/402)).
+- [`get_tbl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/get_tbl_compound_taskid_set.md)
+  no longer errors when samples in a modeling task have different
+  compound task ID sets. It returns every task ID detected as compound,
+  with each set in a `sets` attribute
+  ([\#400](https://github.com/hubverse-org/hubValidations/issues/400)).
+- [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/reference/validate_model_data.md),
+  and so
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/reference/validate_submission.md)
+  and
+  [`validate_pr()`](https://hubverse-org.github.io/hubValidations/reference/validate_pr.md),
+  no longer run
+  [`check_tbl_spl_compound_tid()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_tid.md),
+  and their output no longer contains a `spl_compound_tid` element
+  ([\#377](https://github.com/hubverse-org/hubValidations/issues/377)).
+
+### Bug fixes
+
+#### Duplicate rows
+
+- [`check_tbl_rows_unique()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_rows_unique.md),
+  and so
+  [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/reference/validate_model_data.md),
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/reference/validate_submission.md)
+  and
+  [`validate_pr()`](https://hubverse-org.github.io/hubValidations/reference/validate_pr.md),
+  now fails rows that share task ID, `output_type` and `output_type_id`
+  values but differ in `value`. It previously ignored the wrong column,
+  so it only caught rows that were identical including `value`
+  ([\#431](https://github.com/hubverse-org/hubValidations/issues/431)).
+
+#### Sample checks
+
+- [`check_tbl_spl_n()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_n.md)
+  and
+  [`check_tbl_spl_non_compound_tid()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_non_compound_tid.md)
+  now check a coarser sample in every combination of compound task ID
+  values it covers.
+  [`check_tbl_spl_n()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_n.md)
+  previously counted it towards one combination, so it could report the
+  wrong combinations as short of samples. In the `errors` attributes,
+  `compound_idx` values are now always numbered from the configured
+  `compound_taskid_set`,
+  [`check_tbl_spl_non_compound_tid()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_non_compound_tid.md)
+  gains a `slices` element giving the compound task ID values of each
+  mismatch, and each `compound_idx_tbl` of
+  [`check_tbl_spl_n()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_n.md)
+  holds only one sample’s rows within that combination
+  ([\#377](https://github.com/hubverse-org/hubValidations/issues/377)).
+- The `errors` attribute of
+  [`check_tbl_spl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_taskid_set.md)
+  and
+  [`get_tbl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/get_tbl_compound_taskid_set.md)
+  now lists the correct `output_type_ids` for each detected compound
+  task ID set
+  ([\#400](https://github.com/hubverse-org/hubValidations/issues/400)).
+- [`check_tbl_spl_mt_unique()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_mt_unique.md),
+  [`check_tbl_spl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_taskid_set.md)
+  and
+  [`get_tbl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/get_tbl_compound_taskid_set.md)
+  now error when a modeling task’s `compound_taskid_set` names a task ID
+  the round does not have. The two checks previously passed, and
+  [`get_tbl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/get_tbl_compound_taskid_set.md)
+  returned a result
+  ([\#401](https://github.com/hubverse-org/hubValidations/issues/401)).
+- Sample checks called on their own now show sample `output_type_id`s
+  containing `{` or `}` as submitted. Previously such a check failed
+  with an execution error or showed the ID without its braces. Printing
+  validation results that contain such an ID could also error
+  ([\#406](https://github.com/hubverse-org/hubValidations/issues/406)).
+
+#### Task IDs
+
+- Fixed a bug where
+  [`check_tbl_derived_task_id_vals()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_derived_task_id_vals.md)
+  rejected `NA` in a derived task ID column, even in the rows of a
+  modeling task that does not use that task ID, where `NA` is the only
+  valid value
+  ([\#387](https://github.com/hubverse-org/hubValidations/issues/387)).
+- Fixed a bug where the message of a failing
+  [`check_tbl_values()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_values.md)
+  named `NA` as an invalid value in a column that another modeling task
+  lists as `null`. Called directly on a table holding another round’s ID
+  in the round ID column, it now names that ID as an invalid value
+  rather than reporting an invalid combination
+  ([\#387](https://github.com/hubverse-org/hubValidations/issues/387)).
+- Fixed a bug where a derived task ID was ignored if the round’s first
+  modeling task left it out of its config.
+  [`expand_model_out_grid()`](https://hubverse-org.github.io/hubValidations/reference/expand_model_out_grid.md)
+  and
+  [`submission_tmpl()`](https://hubverse-org.github.io/hubValidations/reference/submission_tmpl.md)
+  then filled its column with the config’s values instead of `NA`
+  ([\#387](https://github.com/hubverse-org/hubValidations/issues/387)).
+
+#### Submission time
+
+- [`check_submission_time()`](https://hubverse-org.github.io/hubValidations/reference/check_submission_time.md),
+  and so
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/reference/validate_submission.md)
+  and
+  [`validate_pr()`](https://hubverse-org.github.io/hubValidations/reference/validate_pr.md),
+  no longer errors when a hub’s `admin.json` sets a legacy timezone
+  name, such as `US/Eastern`, on a system that does not recognise legacy
+  names, such as Ubuntu 26.04 and the GitHub Actions runners that use
+  it. A timezone the system does not recognise now gives a clear error,
+  suggesting a valid timezone name, such as `America/New_York`
+  ([\#419](https://github.com/hubverse-org/hubValidations/issues/419)).
+
+### Other changes
+
+- Validating files that contain samples is faster than in 3.0.0,
+  including the new sample checks. On our benchmark files,
+  [`validate_submission()`](https://hubverse-org.github.io/hubValidations/reference/validate_submission.md)
+  takes about 25% less time and 20% less memory on a file of 13 million
+  sample rows, and about 70% less time on a file of 460,000 rows split
+  into 7 modeling tasks. Files with many samples gain the most
+  ([\#377](https://github.com/hubverse-org/hubValidations/issues/377),
+  [\#401](https://github.com/hubverse-org/hubValidations/issues/401)).
+
 ## hubValidations 3.0.0
 
 ### Breaking Changes

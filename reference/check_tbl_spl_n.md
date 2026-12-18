@@ -12,7 +12,8 @@ check_tbl_spl_n(
   file_path,
   hub_path,
   compound_taskid_set = NULL,
-  derived_task_ids = get_hub_derived_task_ids(hub_path, round_id)
+  derived_task_ids = get_hub_derived_task_ids(hub_path, round_id),
+  spl_idx = NULL
 )
 ```
 
@@ -50,8 +51,7 @@ check_tbl_spl_n(
 
   a list of `compound_taskid_set`s (characters vector of compound task
   IDs), one for each modeling task. Used to override the compound task
-  ID set in the config file, for example, when validating coarser
-  samples.
+  ID set in the config file.
 
 - derived_task_ids:
 
@@ -60,6 +60,14 @@ check_tbl_spl_n(
   extracting derived task IDs from hub `task.json`. See
   [`get_hub_derived_task_ids()`](https://hubverse-org.github.io/hubUtils/reference/get_hub_timezone.html)
   for more details.
+
+- spl_idx:
+
+  for internal use. The sample index, which assigns each sample row of
+  `tbl_chr` to its modeling task.
+  [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/reference/validate_model_data.md)
+  builds it once and shares it between the sample checks. `NULL`, the
+  default, builds it from `tbl_chr`.
 
 ## Value
 
@@ -72,6 +80,11 @@ Depending on whether validation has succeeded, one of:
 Returned object also inherits from subclass `<hub_check>`.
 
 ## Details
+
+A sample coarser than the configured `compound_taskid_set` covers
+several compound modeling tasks, and counts as one sample for each. See
+the Compound modeling tasks section of
+[`check_tbl_spl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_taskid_set.md).
 
 Output of the check includes an `errors` element, a list of items, one
 for each compound_idx failing validation, with the following structure:
@@ -87,7 +100,7 @@ for each compound_idx failing validation, with the following structure:
 - `max_samples_per_task`: the maximum number of samples required for the
   compound idx.
 
-- `compound_idx_tbl`: a tibble of the expected structure for samples
-  belonging to the compound idx. See [hubverse documentation on
+- `compound_idx_tbl`: a tibble of the rows one sample holds within the
+  compound idx. See [hubverse documentation on
   samples](https://docs.hubverse.io/en/latest/user-guide/sample-output-type.html)
   for more details.

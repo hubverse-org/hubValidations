@@ -12,7 +12,8 @@ get_tbl_compound_taskid_set(
   round_id,
   compact = TRUE,
   error = TRUE,
-  derived_task_ids = get_config_derived_task_ids(config_tasks, round_id)
+  derived_task_ids = get_config_derived_task_ids(config_tasks, round_id),
+  spl_idx = NULL
 )
 ```
 
@@ -48,14 +49,29 @@ get_tbl_compound_taskid_set(
   depend on other task IDs) to ignore. Columns for such task ids will
   contain `NA`s. Defaults to extracting derived task IDs from
   `config_tasks`. See
-  [`get_config_derived_task_ids()`](https://hubverse-org.github.io/hubValidations/reference/get_config_derived_task_ids.md)
+  [`get_config_derived_task_ids()`](https://hubverse-org.github.io/hubUtils/reference/get_derived_task_ids_config.html)
   for more details.
+
+- spl_idx:
+
+  for internal use. The sample index, which assigns each sample row of
+  `tbl_chr` to its modeling task.
+  [`validate_model_data()`](https://hubverse-org.github.io/hubValidations/reference/validate_model_data.md)
+  builds it once and shares it between the sample checks. `NULL`, the
+  default, builds it from `tbl_chr`.
 
 ## Value
 
 A list of vectors of compound task IDs detected in the tbl, one for each
 modeling task in the round. If `compact` is TRUE, modeling tasks
 returning NULL elements will be removed.
+
+Samples in a modeling task can have different compound task ID sets. The
+vector then holds every task ID detected as compound for any of its
+samples, and the `sets` attribute lists each set with the output type
+IDs of its samples. See the Compound modeling tasks section of
+[`check_tbl_spl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_taskid_set.md)
+for an example.
 
 ## Examples
 

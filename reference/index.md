@@ -16,6 +16,8 @@ Functions to help teams create valid submission model output files.
   [`read_config`](https://hubverse-org.github.io/hubValidations/reference/reexports.md)
   [`read_config_file`](https://hubverse-org.github.io/hubValidations/reference/reexports.md)
   [`get_hub_derived_task_ids`](https://hubverse-org.github.io/hubValidations/reference/reexports.md)
+  [`get_derived_task_ids_config`](https://hubverse-org.github.io/hubValidations/reference/reexports.md)
+  [`get_config_derived_task_ids`](https://hubverse-org.github.io/hubValidations/reference/reexports.md)
   : Objects exported from other packages
 
 ## Higher level validation functions
@@ -178,8 +180,13 @@ Unit validation checks. All return `hub_check` S3 class objects.
   the config.
 
 - [`check_tbl_spl_compound_tid()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_tid.md)
-  : Check model output data tbl samples contain single unique values for
-  each compound task ID within individual samples
+  **\[superseded\]** : Check model output data tbl samples contain
+  single unique values for each compound task ID within individual
+  samples
+
+- [`check_tbl_spl_ids()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_ids.md)
+  : Check that sample output_type_ids match the configured type and
+  max_length and contain only allowed characters
 
 - [`check_tbl_spl_mt_unique()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_mt_unique.md)
   : Check that individual sample output_type_ids do not span multiple
@@ -192,6 +199,10 @@ Unit validation checks. All return `hub_check` S3 class objects.
 - [`check_tbl_spl_non_compound_tid()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_non_compound_tid.md)
   : Check model output data tbl samples contain single unique
   combination of non-compound task ID values across all samples
+
+- [`check_tbl_spl_overlap()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_overlap.md)
+  : Check model output data tbl samples that share a compound modeling
+  task cover the same compound modeling tasks
 
 - [`check_tbl_unique_round_id()`](https://hubverse-org.github.io/hubValidations/reference/check_tbl_unique_round_id.md)
   : Check model output data tbl contains a single unique round ID.
@@ -301,11 +312,6 @@ checks.
 - [`get_tbl_compound_taskid_set()`](https://hubverse-org.github.io/hubValidations/reference/get_tbl_compound_taskid_set.md)
   : Detect the compound_taskid_set for a tbl for each modeling task in a
   given round.
-
-- [`get_config_derived_task_ids()`](https://hubverse-org.github.io/hubValidations/reference/get_config_derived_task_ids.md)
-  :
-
-  Get hub configuration fields from a `<config>` class object
 
 - [`match_tbl_to_model_task()`](https://hubverse-org.github.io/hubValidations/reference/match_tbl_to_model_task.md)
   :

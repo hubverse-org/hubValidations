@@ -56,9 +56,11 @@
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_rows_unique.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_taskid_set.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_compound_tid.html</loc></url>
+<url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_ids.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_mt_unique.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_n.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_non_compound_tid.html</loc></url>
+<url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_spl_overlap.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_unique_round_id.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_value_col.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/check_tbl_value_col_ascending.html</loc></url>
@@ -70,7 +72,6 @@
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/combine.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/create_custom_check.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/expand_model_out_grid.html</loc></url>
-<url><loc>https://hubverse-org.github.io/hubValidations/reference/get_config_derived_task_ids.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/get_target_task_id.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/get_tbl_compound_taskid_set.html</loc></url>
 <url><loc>https://hubverse-org.github.io/hubValidations/reference/index.html</loc></url>
